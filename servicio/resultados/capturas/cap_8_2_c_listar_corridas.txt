@@ -1,0 +1,11 @@
+$ docker exec -w /app -e PYTHONPATH=/app pc-mlflow-ui python scripts/listar_corridas.py --tracking-uri sqlite:////app/tracking/mlflow.db
+run_name                                     etapa           semilla  dir_validacion eer_validacion tau_far1  elegida_regla desplegada
+--------------------------------------------------------------------------------------------------------------------------------------
+facenet-ft-seed44-ep6                        3-ajuste-fino   44       0.9877         0.0122         0.6654    false         true      
+facenet-ft-seed42-ep8                        3-ajuste-fino   42       0.9877         0.0122         0.6694    true          false     
+facenet-ft-seed43-ep7                        3-ajuste-fino   43       0.9861         0.0137         -         false         false     
+facenet-preentrenado-sin-clahe-con-reflejo   2-preentrenado  -        0.9784         0.0187         -         false         false     
+facenet-preentrenado-sin-clahe-sin-reflejo   2-preentrenado  -        0.9769         0.0187         0.7137    false         false     
+facenet-preentrenado-clahe-con-reflejo       2-preentrenado  -        0.9723         0.0229         -         false         false     
+facenet-preentrenado-clahe-sin-reflejo       2-preentrenado  -        0.9723         0.0202         -         false         false     
+baseline-hog-lbp-pca800-lda                  1-baseline      -        0.2989         0.2926         0.4391    false         false     

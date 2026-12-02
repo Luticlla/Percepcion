@@ -1,0 +1,22 @@
+{
+  "release": "datos-v1",
+  "repositorio": "Luticlla/Percepcion",
+  "base_url": "https://github.com/Luticlla/Percepcion/releases/download/datos-v1",
+  "descripcion": "Datos fuera de Git (regla 11.1). iniciar.sh / iniciar.ps1 descargan cada paquete, verifican su SHA-256 y lo descomprimen en la raíz del repositorio. Para regenerarlos: scripts/empaquetar_datos.sh.",
+  "paquetes": [
+    {
+      "archivo": "artefactos_v1.zip",
+      "contenido": "artefactos/facenet_ft_final.pt y artefactos/galeria_final.npz (modelo desplegado: semilla 44, época 6)",
+      "verificacion": "artefactos/facenet_ft_final.pt",
+      "bytes": 88004323,
+      "sha256": "86b9ed19b46f8a16126f9ba9e4ac48602b3f49979d2b14e36f6f55a5e15c13b9"
+    },
+    {
+      "archivo": "lfw_validacion_v1.zip",
+      "contenido": "lfw/lfw-deepfunneled/lfw-deepfunneled/: las 1,976 imágenes de validación de artefactos/validacion_consultas.csv",
+      "verificacion": "lfw/lfw-deepfunneled/lfw-deepfunneled/Abdullah_Gul/Abdullah_Gul_0012.jpg",
+      "bytes": 17495129,
+      "sha256": "7a472c931fe19323495bb75e2773f614ab8ca2c8e1ef2e8067f3f140418a1207"
+    }
+  ]
+}

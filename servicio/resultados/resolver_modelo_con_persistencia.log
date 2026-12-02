@@ -1,0 +1,7 @@
+{
+  "uri": "models:/percepcion-facenet-ft@production",
+  "version": "1",
+  "run_id": "6d0018695178433ba99704131c3485d2",
+  "source": "mlflow-artifacts:/1/6d0018695178433ba99704131c3485d2/artifacts/modelo",
+  "directorio": "modelos"
+}

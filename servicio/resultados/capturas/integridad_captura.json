@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "errores": [],
+  "detalles": {
+    "sistema": {
+      "python": "3.11.18",
+      "plataforma": "Linux-7.3.4-zen2-2-zen-x86_64-with-glibc2.36",
+      "arquitectura": "x86_64"
+    },
+    "artefactos": {
+      "config_version": "facenet-ft-seed44-ep6-tau0.7610",
+      "tau_pipeline": 0.7609814340653521,
+      "artefactos": {
+        "facenet_ft_final.pt": {
+          "ruta": "artefactos/facenet_ft_final.pt",
+          "md5_calculado": "9f1d693870f3dfdeddde4610480f508b",
+          "md5_esperado": "9f1d693870f3dfdeddde4610480f508b",
+          "integro": true
+        },
+        "galeria_final.npz": {
+          "ruta": "artefactos/galeria_final.npz",
+          "md5_calculado": "24f655a13d963a5b5d846cd21810c308",
+          "md5_esperado": "24f655a13d963a5b5d846cd21810c308",
+          "integro": true
+        }
+      }
+    }
+  }
+}

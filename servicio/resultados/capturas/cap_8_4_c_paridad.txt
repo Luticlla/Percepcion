@@ -1,0 +1,14 @@
+$ docker compose -f servicio/docker-compose.yml run --rm --no-deps -v "$PWD/scripts:/app/scripts:ro" -v "$PWD/servicio/resultados/capturas:/salida" api python scripts/verificar_paridad.py --artefactos /app/artefactos --csv /app/artefactos/validacion_consultas.csv --raiz /lfw --out /salida/paridad_captura.json | tail -3
+ Container pc-servicio-api-run-96c8060f7f0d Creating 
+ Container pc-servicio-api-run-96c8060f7f0d Created 
+consultas 1976 | sin rostro 0
+DIR = 0.9492 (616/649) | FAR = 0.003 (4/1327) | 95 s
+resultado guardado en /salida/paridad_captura.json
+$ jq '{dir, far, identificadas_correctas, aceptaciones_falsas, duracion_s}' servicio/resultados/capturas/paridad_captura.json
+{
+  "dir": 0.9492,
+  "far": 0.003,
+  "identificadas_correctas": 616,
+  "aceptaciones_falsas": 4,
+  "duracion_s": 95.3
+}

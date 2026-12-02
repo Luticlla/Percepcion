@@ -1,0 +1,1 @@
+{"estado":"desconocido","identidad":null,"similitud":0.522428035736084,"mejor_candidato":"Pervez_Musharraf","n_caras":1,"t_deteccion_ms":38.04003400000511,"t_embedding_ms":26.018039000064164,"t_total_ms":64.05807300006927,"tau":0.7609814340653521,"version_modelo":"facenet-ft-seed44-ep6-tau0.7610"}

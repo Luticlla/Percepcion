@@ -1,0 +1,43 @@
+# Imagen de despliegue, la misma para Vercel (Container Runtime: este nombre en la raíz activa el preset) y Render
+# (render.yaml). El arranque local sigue con servicio/Dockerfile. Skill: despliegue-garita.
+# Diferencias: los pesos se descargan en el build (no están en Git) y se verifican con el SHA-256 de
+# data/fuentes.json; carga artefactos/ sin MLflow (MODO_REGISTRY=desactivado); escucha en $PORT
+# (Render lo asigna solo; en Vercel define PORT=8000 en las variables del proyecto).
+# Si el repositorio es privado, la descarga del Release falla: publica artefactos_v1.zip en una URL pública
+# y cámbiala aquí (DATOS_URL) o pásala con --build-arg.
+FROM python:3.11-slim-bookworm
+
+ARG DATOS_URL=https://github.com/Luticlla/Percepcion/releases/download/datos-v1
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    ARTEFACTOS=/app/artefactos \
+    MODO_REGISTRY=desactivado \
+    DB_ACCESOS=/app/datos/accesos.db \
+    DEVICE=cpu \
+    TORCH_THREADS=1 \
+    OMP_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 libgomp1 ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY servicio/requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY data/fuentes.json ./data/fuentes.json
+COPY artefactos/config.json artefactos/validacion_consultas.csv ./artefactos/
+COPY servicio/descargar_artefactos.py ./
+RUN python descargar_artefactos.py && rm descargar_artefactos.py
+
+COPY src/ ./src/
+COPY tracking/ ./tracking/
+COPY servicio/app/ ./app/
+
+RUN useradd --create-home --uid 1000 app && mkdir -p /app/datos && chown -R app:app /app
+USER app
+
+# Render asigna PORT (10000 por defecto); en local, 8000
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips='*'"]

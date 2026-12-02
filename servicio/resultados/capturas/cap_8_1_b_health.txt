@@ -1,0 +1,20 @@
+$ curl -s http://localhost:8000/health | jq
+{
+  "status": "ok",
+  "version_modelo": "facenet-ft-seed44-ep6-tau0.7610",
+  "tau": 0.7609814340653521,
+  "n_identidades": 159,
+  "dispositivo": "cpu",
+  "flip_tta": false,
+  "torch": "2.2.2+cpu",
+  "galeria_base": "incluir",
+  "n_base": 158,
+  "n_registradas": 1,
+  "retencion_capturas_dias": 30,
+  "origen_modelo": {
+    "modo": "registry",
+    "uri": "models:/percepcion-facenet-ft@production",
+    "version_registry": "1",
+    "run_id": "27897933a49c4b16a8d272d4b7b87416"
+  }
+}

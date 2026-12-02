@@ -1,0 +1,18 @@
+# Contexto de construcción: solo lo que copian servicio/Dockerfile y tracking/Dockerfile
+.git
+lfw
+descargas
+mlruns
+modelos
+datos
+notebooks
+figuras
+pipeline
+servicio/.env
+servicio/resultados
+tracking/mlflow.db
+tracking/mlflow.db-*
+**/__pycache__
+**/*.pyc
+.venv*
+*.zip

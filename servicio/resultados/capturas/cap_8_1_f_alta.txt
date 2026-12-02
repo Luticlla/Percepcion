@@ -1,0 +1,49 @@
+# servicio temporal (pc-servicio-temp) en el puerto 8000 con una base vacía: DB_ACCESOS=/tmp/evid/accesos.db
+$ curl -s -c /tmp/cookies.txt -H 'Content-Type: application/json' -d "{\"usuario\":\"$ADMIN_USUARIO\",\"contrasena\":\"$ADMIN_PASSWORD\"}" http://localhost:8000/admin/login | jq
+{
+  "autenticado": true,
+  "usuario": "admin"
+}
+# Foto borrosa -> 400
+$ curl -s -b /tmp/cookies.txt -F identidad=Colin_Farrell -F fotos=@/tmp/borrosa.jpg http://localhost:8000/admin/enrolar | jq
+{
+  "detail": "foto 1: la foto está borrosa; mantente quieto y con buena luz"
+}
+# Colisión con alguien de la galería -> 409
+$ curl -s -b /tmp/cookies.txt -F identidad=Otra_Persona -F fotos=@$L/Abdullah_Gul/Abdullah_Gul_0012.jpg http://localhost:8000/admin/enrolar | jq
+{
+  "detail": "esta persona se parece demasiado a «Abdullah_Gul» (similitud 0.936 ≥ τ 0.761); si es la misma persona ya está registrada"
+}
+# Antes del alta: foto que NO se usará en el registro -> desconocido
+$ curl -s -F file=@$L/Colin_Farrell/Colin_Farrell_0008.jpg http://localhost:8000/predict | jq '{estado,identidad,similitud}'
+{
+  "estado": "desconocido",
+  "identidad": null,
+  "similitud": 0.45667845010757446
+}
+# Alta con 5 fotos de un solo rostro -> 201
+$ curl -s -b /tmp/cookies.txt -F identidad=Colin_Farrell -F fuente=archivo -F fotos=@$L/Colin_Farrell/Colin_Farrell_0001.jpg -F fotos=@$L/Colin_Farrell/Colin_Farrell_0002.jpg -F fotos=@$L/Colin_Farrell/Colin_Farrell_0004.jpg -F fotos=@$L/Colin_Farrell/Colin_Farrell_0006.jpg -F fotos=@$L/Colin_Farrell/Colin_Farrell_0007.jpg http://localhost:8000/admin/enrolar | jq
+{
+  "estado": "registrado",
+  "identidad": "Colin_Farrell",
+  "n_fotos": 5,
+  "fuente": "archivo",
+  "similitud_media": 0.755478,
+  "similitud_mas_parecido": 0.450931,
+  "advertencia": null,
+  "n_identidades": 159,
+  "version_modelo": "facenet-ft-seed44-ep6-tau0.7610"
+}
+# Después del alta: la misma foto -> identificado
+$ curl -s -F file=@$L/Colin_Farrell/Colin_Farrell_0008.jpg http://localhost:8000/predict | jq '{estado,identidad,similitud}'
+{
+  "estado": "identificado",
+  "identidad": "Colin_Farrell",
+  "similitud": 0.8185865879058838
+}
+# Limpieza: dar de baja la identidad de prueba
+$ curl -s -b /tmp/cookies.txt -X DELETE http://localhost:8000/admin/identidades/Colin_Farrell | jq
+{
+  "eliminada": true,
+  "n_identidades": 158
+}

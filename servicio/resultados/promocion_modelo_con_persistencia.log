@@ -1,0 +1,10 @@
+
+=== EVALUACIÓN DE PROMOCIÓN ===
+Modelo:              percepcion-facenet-ft
+Versión:             1
+Alias objetivo:      production
+Latencia mediana:    56.65 ms (umbral <= 500 ms)
+Latencia p95:        82.89 ms (umbral <= 1000 ms)
+Estado de operación: promovido
+
+[ÉXITO]: El alias 'production' ha sido asignado a la versión 1.

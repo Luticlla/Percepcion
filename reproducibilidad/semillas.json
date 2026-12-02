@@ -1,0 +1,68 @@
+{
+  "descripcion": "Semillas del proyecto y dónde se fijan (sección 8.4.3 del informe).",
+  "semillas": [
+    {
+      "ambito": "global (random, numpy, torch) y modo determinista de cuDNN",
+      "semilla": 42,
+      "donde": "notebook, celda 4.8",
+      "fuente": "informe 4.8"
+    },
+    {
+      "ambito": "partición 70/15/15 por identidad",
+      "semilla": 42,
+      "donde": "notebook, celda 4.4; archivo de partición",
+      "fuente": "informe 4.4"
+    },
+    {
+      "ambito": "muestras del EDA (intensidad / calidad)",
+      "semilla": [
+        42,
+        43
+      ],
+      "donde": "notebook, celda 4.3",
+      "fuente": "informe 4.3"
+    },
+    {
+      "ambito": "ajuste fino FaceNet + ArcFace",
+      "semilla": [
+        42,
+        43,
+        44
+      ],
+      "donde": "notebook, celda 5.4 (una corrida por semilla)",
+      "fuente": "Tabla 9"
+    },
+    {
+      "ambito": "modelo evaluado en la prueba sellada",
+      "semilla": 42,
+      "epoca": 8,
+      "donde": "elegido por la regla y preregistrado",
+      "fuente": "informe 5.4 y 6.1"
+    },
+    {
+      "ambito": "modelo desplegado (servicio, pipeline y Model Registry)",
+      "semilla": 44,
+      "epoca": 6,
+      "donde": "mismo DIR de validación con menos épocas",
+      "fuente": "informe 8.2.4"
+    },
+    {
+      "ambito": "orden de las consultas del pipeline de streaming",
+      "semilla": 0,
+      "donde": "pipeline/productor.py --semilla 0",
+      "fuente": "informe 7.4"
+    },
+    {
+      "ambito": "muestreo del benchmark del servicio",
+      "semilla": 0,
+      "donde": "servicio/bench_latencia.py --semilla 0",
+      "fuente": "informe 8.1.5"
+    },
+    {
+      "ambito": "muestra opcional de la evaluación reproducible",
+      "semilla": 0,
+      "donde": "scripts/verificar_paridad.py --n",
+      "fuente": "informe 8.4.5"
+    }
+  ]
+}

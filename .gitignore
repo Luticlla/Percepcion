@@ -1,0 +1,46 @@
+# Datos y pesos: se descargan del Release datos-v1 (data/fuentes.json), nunca se versionan (regla 11.1)
+lfw/
+descargas/
+artefactos/*.pt
+artefactos/*.npz
+*.zip
+
+# MLflow: se genera al arrancar (tracking/docker-compose.yml, servicio init)
+tracking/mlflow.db
+tracking/mlflow.db-*
+mlruns/
+modelos/
+
+# Datos de operación de la garita (viven en el volumen Docker pc-datos) y secretos
+servicio/.env
+datos/
+*.db
+*.db-wal
+*.db-shm
+galeria_usuarios.npz*
+
+# Pipeline de streaming: salidas, checkpoints y logs
+pipeline/datos/
+pipeline/checkpoints/
+pipeline/salidas/
+
+# Python y editores
+__pycache__/
+*.pyc
+.venv*/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+
+# Fotos de personas reales (datos biométricos, Ley 29733): nunca al repositorio
+Participantes/
+
+# Notas de trabajo, borradores del informe y configuración de Claude Code: solo locales
+RECONSTRUCCION.md
+PLAN_INTERFAZ_GARITA.md
+INDICE_PROYECTO.md
+Documentacion_ia/
+DOCUMENTACION_*.md
+.claude/
+CLAUDE.md

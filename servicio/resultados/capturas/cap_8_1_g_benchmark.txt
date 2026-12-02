@@ -1,0 +1,35 @@
+# servicio temporal (pc-servicio-temp) con DB_ACCESOS=/tmp/bench/accesos.db y COOLDOWN_SEGUNDOS=0 (peor caso de persistencia)
+$ docker exec pc-servicio-temp python bench_latencia.py --url http://127.0.0.1:8000 --csv /app/artefactos/validacion_consultas.csv --raiz /lfw --n 220 --calentamiento 20 --semilla 0 --out-json /tmp/bench.json --out-csv /tmp/bench.csv | tail -30
+{
+  "n": 200,
+  "http_correcto": 200,
+  "estados": {
+    "desconocido": 141,
+    "identificado": 59
+  },
+  "t_pared_ms": {
+    "media": 60.27166921998287,
+    "mediana": 55.2859060001083,
+    "p95": 91.49669370012816,
+    "p99": 136.97105342999274,
+    "min": 45.86678799978472,
+    "max": 205.8672570001363
+  },
+  "t_total_ms": {
+    "media": 50.070534180006234,
+    "mediana": 45.796147499913786,
+    "p95": 80.0870665000275
+  },
+  "t_deteccion_ms": {
+    "media": 21.642603180005153,
+    "mediana": 18.441473499933636
+  },
+  "t_embedding_ms": {
+    "media": 28.42793100000108,
+    "mediana": 25.734230999887586
+  },
+  "throughput_rps": 16.59154314027947
+}
+$ docker exec pc-servicio-temp sh -c 'find /tmp/bench/capturas -name "*.jpg" | wc -l; du -sh /tmp/bench/capturas'
+157
+1.3M	/tmp/bench/capturas

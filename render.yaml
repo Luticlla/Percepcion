@@ -1,0 +1,32 @@
+# Blueprint de Render (plan free, sin tarjeta). Render → New → Blueprint → este repositorio.
+# Los valores con `sync: false` se piden en el panel al crear el servicio y nunca se versionan.
+services:
+  - type: web
+    name: garita-percepcion
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.vercel
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: DATABASE_URL          # cadena de conexión de Neon (…?sslmode=require)
+        sync: false
+      - key: ADMIN_PASSWORD        # contraseña del panel de administración (no uses admin123)
+        sync: false
+      - key: ADMIN_SECRET          # firma de la cookie: fija para que las sesiones sobrevivan reinicios
+        generateValue: true
+      - key: ADMIN_USUARIO
+        value: admin
+      - key: GALERIA_BASE          # excluir = solo personas registradas (campus real); incluir = + 158 de LFW
+        value: incluir
+      - key: COOLDOWN_SEGUNDOS
+        value: "30"
+      - key: RETENCION_DIAS
+        value: "30"
+      - key: RETENCION_REGISTROS_DIAS
+        value: "90"
+      - key: CAPTURAS_POR_MINUTO
+        value: "6"
+      - key: CAPTURAS_MAX_MB       # las fotos van en Neon (1 GB gratis): tope bajo
+        value: "200"

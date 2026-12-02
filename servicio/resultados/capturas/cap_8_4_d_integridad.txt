@@ -1,0 +1,25 @@
+$ docker compose -f servicio/docker-compose.yml run --rm --no-deps -v "$PWD/scripts:/app/scripts:ro" -v "$PWD/reproducibilidad:/app/reproducibilidad:ro" -v "$PWD/servicio/resultados/capturas:/salida" api python scripts/verificar_reproducibilidad.py --solo-artefactos --out /salida/integridad_captura.json | tail -3
+ Container pc-servicio-api-run-90ff586df9dd Creating 
+ Container pc-servicio-api-run-90ff586df9dd Created 
+    }
+  }
+}
+$ jq '{ok, errores, md5: .detalles.artefactos.artefactos}' servicio/resultados/capturas/integridad_captura.json
+{
+  "ok": true,
+  "errores": [],
+  "md5": {
+    "facenet_ft_final.pt": {
+      "ruta": "artefactos/facenet_ft_final.pt",
+      "md5_calculado": "9f1d693870f3dfdeddde4610480f508b",
+      "md5_esperado": "9f1d693870f3dfdeddde4610480f508b",
+      "integro": true
+    },
+    "galeria_final.npz": {
+      "ruta": "artefactos/galeria_final.npz",
+      "md5_calculado": "24f655a13d963a5b5d846cd21810c308",
+      "md5_esperado": "24f655a13d963a5b5d846cd21810c308",
+      "integro": true
+    }
+  }
+}

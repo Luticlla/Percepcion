@@ -1,0 +1,3 @@
+$ $MLF python scripts/promover_modelo.py --version 1 --latencia-mediana-ms 600 --latencia-p95-ms 1200 $DB; echo "código: $?"
+ERROR: latencia mediana (600.0 ms) excede el umbral O4 (500.0 ms)
+código: 1

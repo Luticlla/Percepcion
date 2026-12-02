@@ -1,0 +1,51 @@
+# Servicio de inferencia de la garita (sección 8.1). Se levanta con ./iniciar.sh (o iniciar.bat),
+# después de MLflow (tracking/docker-compose.yml), porque carga la versión `production` del Model Registry.
+name: pc-servicio
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: servicio/Dockerfile
+    image: pc-servicio:1.0.0
+    container_name: pc-servicio-api
+    ports:
+      - "8000:8000"
+    environment:
+      ARTEFACTOS: /app/artefactos
+      MODELOS_DIR: /app/modelos
+      MODELO_URI: models:/percepcion-facenet-ft@production
+      MODO_REGISTRY: "${MODO_REGISTRY:-activado}"
+      MLFLOW_TRACKING_URI: sqlite:////app/tracking/mlflow.db
+      MLFLOW_REGISTRY_URI: sqlite:////app/tracking/mlflow.db
+      DB_ACCESOS: "${DB_ACCESOS:-/app/datos/accesos.db}"
+      DATABASE_URL: "${DATABASE_URL:-}"
+      COOLDOWN_SEGUNDOS: "${COOLDOWN_SEGUNDOS:-30}"
+      GALERIA_USUARIOS: "${GALERIA_USUARIOS:-/app/datos/galeria_usuarios.npz}"
+      GALERIA_BASE: "${GALERIA_BASE:-incluir}"
+      RETENCION_DIAS: "${RETENCION_DIAS:-30}"
+      RETENCION_REGISTROS_DIAS: "${RETENCION_REGISTROS_DIAS:-90}"
+      CAPTURAS_MAX_MB: "${CAPTURAS_MAX_MB:-1024}"
+      CAPTURAS_POR_MINUTO: "${CAPTURAS_POR_MINUTO:-6}"
+      ADMIN_USUARIO: "${ADMIN_USUARIO:-admin}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      ADMIN_SECRET: "${ADMIN_SECRET:-}"
+      ADMIN_SESION_MINUTOS: "${ADMIN_SESION_MINUTOS:-30}"
+      DEVICE: cpu
+      TORCH_THREADS: "2"
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ../lfw/lfw-deepfunneled/lfw-deepfunneled:/lfw:ro
+      - ../tracking:/app/tracking:ro
+      - ../mlruns:/app/mlruns:ro
+      - ../modelos:/app/modelos
+      - pc-datos:/app/datos
+    cpus: 2.0
+    mem_limit: 2g
+    restart: unless-stopped
+
+volumes:
+  pc-datos:

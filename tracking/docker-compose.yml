@@ -1,0 +1,49 @@
+# MLflow Tracking y Model Registry (secciones 8.2 y 8.3). Lo levanta ./iniciar.sh (o iniciar.bat) antes del servicio.
+# `init` solo trabaja la primera vez (si tracking/mlflow.db no existe): registra las 8 corridas de
+# tracking/experimentos.json, registra el modelo desplegado (alias staging) y lo promueve a production
+# con las latencias medidas en 8.1.5, pasando por la compuerta de tracking/registry_contrato.json.
+name: pc-mlflow
+services:
+  init:
+    image: pc-mlflow:1.0.0
+    container_name: pc-mlflow-init
+    build:
+      context: ..
+      dockerfile: tracking/Dockerfile
+    volumes:
+      - ../mlruns:/app/mlruns
+      - ../tracking:/app/tracking
+    environment:
+      MLFLOW_TRACKING_URI: sqlite:////app/tracking/mlflow.db
+      MLFLOW_REGISTRY_URI: sqlite:////app/tracking/mlflow.db
+      MLFLOW_DB_URI: sqlite:////app/tracking/mlflow.db
+      GIT_COMMIT: "${GIT_COMMIT:-desconocido}"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ -f /app/tracking/mlflow.db ]; then echo "mlflow.db ya existe, se omite"; exit 0; fi
+        python scripts/registrar_experimentos.py --tracking-uri sqlite:////app/tracking/mlflow.db &&
+        python scripts/registrar_modelo.py --tracking-uri sqlite:////app/tracking/mlflow.db &&
+        python scripts/promover_modelo.py --version 1 --latencia-mediana-ms 52.72 --latencia-p95-ms 63.70 --confirmar --tracking-uri sqlite:////app/tracking/mlflow.db ||
+        { echo "ERROR: falló el registro; se borra mlflow.db para reintentar en el próximo arranque"; rm -f /app/tracking/mlflow.db; rm -rf /app/mlruns/*; exit 1; }
+    restart: "no"
+
+  mlflow:
+    image: pc-mlflow:1.0.0
+    container_name: pc-mlflow-ui
+    build:
+      context: ..
+      dockerfile: tracking/Dockerfile
+    ports:
+      - "5000:5000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    volumes:
+      - ../mlruns:/app/mlruns
+      - ../tracking:/app/tracking
+      - ../modelos:/app/modelos
+    environment:
+      MLFLOW_TRACKING_URI: sqlite:////app/tracking/mlflow.db
+      MLFLOW_REGISTRY_URI: sqlite:////app/tracking/mlflow.db
+    restart: unless-stopped

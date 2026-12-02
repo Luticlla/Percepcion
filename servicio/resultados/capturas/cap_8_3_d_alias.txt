@@ -1,0 +1,21 @@
+# registro de la Demostración 4 ejecutada el 2026-11-26
+$ cat servicio/resultados/registry_alias.log
+=== Demo 4: la versión cargada la decide el alias del Registry, no la imagen ===
+--- 4.1 Quitar el alias 'production'
+alias production eliminado; aliases de v1: ['staging']
+--- 4.2 Reiniciar el servicio (sin docker build)
+estado del contenedor: running (reinicios: 5)
+/health: 000
+log del servicio: RuntimeError: Fallo al resolver modelo desde Model Registry (models:/percepcion-facenet-ft@production): Registered model alias production not found.
+--- 4.3 Volver a promover la v1 pasando por la compuerta, con las latencias medidas en 8.1
+=== EVALUACIÓN DE PROMOCIÓN ===
+Modelo:              percepcion-facenet-ft
+Versión:             1
+Alias objetivo:      production
+Latencia mediana:    52.72 ms (umbral <= 500 ms)
+Latencia p95:        63.7 ms (umbral <= 1000 ms)
+Estado de operación: promovido
+[ÉXITO]: El alias 'production' ha sido asignado a la versión 1.
+--- 4.4 Reiniciar el servicio otra vez (sin docker build)
+/health: 200
+origen_modelo: {'modo': 'registry', 'uri': 'models:/percepcion-facenet-ft@production', 'version_registry': '1', 'run_id': '27897933a49c4b16a8d272d4b7b87416'}

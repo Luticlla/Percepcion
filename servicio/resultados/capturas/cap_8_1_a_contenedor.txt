@@ -1,0 +1,6 @@
+$ docker compose -f servicio/docker-compose.yml ps
+NAME              IMAGE               COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+pc-servicio-api   pc-servicio:1.0.0   "uvicorn app.main:ap…"   api       8 seconds ago   Up 6 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+$ docker images pc-servicio:1.0.0
+IMAGE               ID             DISK USAGE   CONTENT SIZE   EXTRA
+pc-servicio:1.0.0   936a429b95ed       2.98GB          772MB   U    

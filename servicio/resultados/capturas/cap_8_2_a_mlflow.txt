@@ -1,0 +1,9 @@
+$ docker compose -f tracking/docker-compose.yml ps
+NAME           IMAGE             COMMAND                  SERVICE   CREATED              STATUS                        PORTS
+pc-mlflow-ui   pc-mlflow:1.0.0   "mlflow server --bac…"   mlflow    About a minute ago   Up About a minute (healthy)   0.0.0.0:5000->5000/tcp, [::]:5000->5000/tcp
+$ docker logs pc-mlflow-init 2>&1 | grep -v -E 'INFO|WARNING|alembic' | tail -20
+mlflow.db ya existe, se omite
+$ $MLF python scripts/listar_corridas.py $DB | head -3
+run_name                                     etapa           semilla  dir_validacion eer_validacion tau_far1  elegida_regla desplegada
+--------------------------------------------------------------------------------------------------------------------------------------
+facenet-ft-seed44-ep6                        3-ajuste-fino   44       0.9877         0.0122         0.6654    false         true      

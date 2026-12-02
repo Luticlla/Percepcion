@@ -1,0 +1,7 @@
+# log del contenedor init en el primer arranque desde un clon limpio
+$ grep -E 'verificada|DIR validacion|Punto de operacion|Version:|ÉXITO' servicio/resultados/registry_init.log
+Corrida verificada exitosamente: facenet-ft-seed44-ep6 (id=27897933a49c4b16a8d272d4b7b87416)
+  DIR validacion: 0.9877 | Version: facenet-ft-seed44-ep6-tau0.7610
+  Punto de operacion: FAR IC95 sup = 0.0052 | FAR p97.5 fuera de muestra = 0.0092 (maximo 0.01)
+Version: 1
+[ÉXITO]: El alias 'production' ha sido asignado a la versión 1.

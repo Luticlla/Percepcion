@@ -1,0 +1,348 @@
+{
+  "experimento": "percepcion-facenet-ft",
+  "descripcion": "Registro retroactivo de las 8 corridas que explican la configuración final (sección 8.2). Cada cifra sale del notebook de Colab o del informe; la etiqueta `fuente` indica de dónde.",
+  "historial_por_epoca": "metricas_epoca: una fila por época (paso 0 = preentrenado) con train_loss, val_loss, dir_val, eer_val y segundos, copiadas de la salida de la celda 5.4 del notebook. PENDIENTE en esta reconstrucción: se completan con tracking/importar_historial.py a partir de notebooks/proyecto_percepcion.ipynb.",
+  "corridas": [
+    {
+      "run_name": "baseline-hog-lbp-pca800-lda",
+      "parametros": {
+        "etapa": "1-baseline",
+        "representacion": "HOG + LBP uniforme",
+        "reduccion": "PCA 800 + LDA",
+        "clasificador": "centroide por identidad, similitud coseno",
+        "clahe": true,
+        "flip_tta": false,
+        "configuraciones_evaluadas": 72
+      },
+      "metricas_finales": {
+        "dir_validacion": 0.2989,
+        "far_validacion": 0.0098,
+        "frr_rechazo": 0.6995,
+        "frr_confusion": 0.0015,
+        "eer_validacion": 0.2926,
+        "dir_por_identidad": 0.2587,
+        "rank1_cerrado": 0.7874,
+        "tau_far1": 0.4391
+      },
+      "metricas_epoca": [],
+      "tags": {
+        "integrante": "Reyes Pinillos, Fabrizio",
+        "codigo_entrenamiento": "https://colab.research.google.com/drive/1H5EAbeBY7yPRANAOG2xDwLqgTLG7q4-X?usp=sharing",
+        "registro": "retroactivo: cifras impresas por el notebook de Colab (Anexo E) y reportadas en el informe; no se registró ningún valor estimado",
+        "fuente": "informe 5.1 y Tabla 7",
+        "elegida_en_etapa": true,
+        "elegida_por_regla": false,
+        "evaluada_en_prueba": true,
+        "desplegada": false
+      },
+      "artefactos": [],
+      "figuras": []
+    },
+    {
+      "run_name": "facenet-preentrenado-sin-clahe-sin-reflejo",
+      "parametros": {
+        "etapa": "2-preentrenado",
+        "arquitectura": "InceptionResnetV1 (VGGFace2), congelado",
+        "representacion": "embedding 512-d, L2, centroide por identidad, similitud coseno",
+        "clahe": false,
+        "flip_tta": false,
+        "recorte": "central 150 px -> 160 px"
+      },
+      "metricas_finales": {
+        "dir_validacion": 0.9769,
+        "far_validacion": 0.0098,
+        "frr_rechazo": 0.0216,
+        "frr_confusion": 0.0015,
+        "eer_validacion": 0.0187,
+        "dir_por_identidad": 0.9662,
+        "rank1_cerrado": 0.9985,
+        "tau_far1": 0.7137
+      },
+      "metricas_epoca": [],
+      "tags": {
+        "integrante": "Reyes Pinillos, Fabrizio",
+        "codigo_entrenamiento": "https://colab.research.google.com/drive/1H5EAbeBY7yPRANAOG2xDwLqgTLG7q4-X?usp=sharing",
+        "registro": "retroactivo: cifras impresas por el notebook de Colab (Anexo E) y reportadas en el informe; no se registró ningún valor estimado",
+        "fuente": "informe 5.2 y Tabla 7; τ: 5.2",
+        "elegida_en_etapa": true,
+        "elegida_por_regla": false,
+        "evaluada_en_prueba": true,
+        "desplegada": false
+      },
+      "artefactos": [],
+      "figuras": [
+        "tracking/figuras/curvas_dir_far_validacion.png"
+      ]
+    },
+    {
+      "run_name": "facenet-preentrenado-sin-clahe-con-reflejo",
+      "parametros": {
+        "etapa": "2-preentrenado",
+        "arquitectura": "InceptionResnetV1 (VGGFace2), congelado",
+        "representacion": "embedding 512-d, L2, centroide por identidad, similitud coseno",
+        "clahe": false,
+        "flip_tta": true,
+        "recorte": "central 150 px -> 160 px"
+      },
+      "metricas_finales": {
+        "dir_validacion": 0.9784,
+        "far_validacion": 0.0098,
+        "frr_rechazo": 0.02,
+        "frr_confusion": 0.0015,
+        "eer_validacion": 0.0187,
+        "dir_por_identidad": 0.9673,
+        "rank1_cerrado": 0.9985
+      },
+      "metricas_epoca": [],
+      "tags": {
+        "integrante": "Reyes Pinillos, Fabrizio",
+        "codigo_entrenamiento": "https://colab.research.google.com/drive/1H5EAbeBY7yPRANAOG2xDwLqgTLG7q4-X?usp=sharing",
+        "registro": "retroactivo: cifras impresas por el notebook de Colab (Anexo E) y reportadas en el informe; no se registró ningún valor estimado",
+        "fuente": "informe 5.2 y Tabla 7",
+        "elegida_en_etapa": false,
+        "elegida_por_regla": false,
+        "evaluada_en_prueba": false,
+        "desplegada": false
+      },
+      "artefactos": [],
+      "figuras": []
+    },
+    {
+      "run_name": "facenet-preentrenado-clahe-sin-reflejo",
+      "parametros": {
+        "etapa": "2-preentrenado",
+        "arquitectura": "InceptionResnetV1 (VGGFace2), congelado",
+        "representacion": "embedding 512-d, L2, centroide por identidad, similitud coseno",
+        "clahe": true,
+        "flip_tta": false,
+        "recorte": "central 150 px -> 160 px"
+      },
+      "metricas_finales": {
+        "dir_validacion": 0.9723,
+        "far_validacion": 0.0098,
+        "frr_rechazo": 0.0262,
+        "frr_confusion": 0.0015,
+        "eer_validacion": 0.0202,
+        "dir_por_identidad": 0.9608,
+        "rank1_cerrado": 0.9985
+      },
+      "metricas_epoca": [],
+      "tags": {
+        "integrante": "Reyes Pinillos, Fabrizio",
+        "codigo_entrenamiento": "https://colab.research.google.com/drive/1H5EAbeBY7yPRANAOG2xDwLqgTLG7q4-X?usp=sharing",
+        "registro": "retroactivo: cifras impresas por el notebook de Colab (Anexo E) y reportadas en el informe; no se registró ningún valor estimado",
+        "fuente": "informe 5.2 y Tabla 7",
+        "elegida_en_etapa": false,
+        "elegida_por_regla": false,
+        "evaluada_en_prueba": false,
+        "desplegada": false
+      },
+      "artefactos": [],
+      "figuras": []
+    },
+    {
+      "run_name": "facenet-preentrenado-clahe-con-reflejo",
+      "parametros": {
+        "etapa": "2-preentrenado",
+        "arquitectura": "InceptionResnetV1 (VGGFace2), congelado",
+        "representacion": "embedding 512-d, L2, centroide por identidad, similitud coseno",
+        "clahe": true,
+        "flip_tta": true,
+        "recorte": "central 150 px -> 160 px"
+      },
+      "metricas_finales": {
+        "dir_validacion": 0.9723,
+        "far_validacion": 0.0098,
+        "frr_rechazo": 0.0262,
+        "frr_confusion": 0.0015,
+        "eer_validacion": 0.0229,
+        "dir_por_identidad": 0.9618,
+        "rank1_cerrado": 0.9985
+      },
+      "metricas_epoca": [],
+      "tags": {
+        "integrante": "Reyes Pinillos, Fabrizio",
+        "codigo_entrenamiento": "https://colab.research.google.com/drive/1H5EAbeBY7yPRANAOG2xDwLqgTLG7q4-X?usp=sharing",
+        "registro": "retroactivo: cifras impresas por el notebook de Colab (Anexo E) y reportadas en el informe; no se registró ningún valor estimado",
+        "fuente": "informe 5.2 y Tabla 7",
+        "elegida_en_etapa": false,
+        "elegida_por_regla": false,
+        "evaluada_en_prueba": false,
+        "desplegada": false
+      },
+      "artefactos": [],
+      "figuras": []
+    },
+    {
+      "run_name": "facenet-ft-seed42-ep8",
+      "parametros": {
+        "etapa": "3-ajuste-fino",
+        "arquitectura": "InceptionResnetV1 (VGGFace2) + cabeza ArcFace",
+        "clahe": false,
+        "flip_tta": false,
+        "semilla": 42,
+        "lr_extractor": 1e-05,
+        "lr_cabeza": 0.0001,
+        "batch_size": 64,
+        "optimizador": "AdamW",
+        "weight_decay": 0.0001,
+        "scheduler": "coseno",
+        "epocas_max": 12,
+        "paciencia": 4,
+        "arcface_s": 30.0,
+        "arcface_m": 0.2,
+        "fp16": true,
+        "clip_grad": 5.0,
+        "capas_entrenables": "repeat_3, block8, last_linear, last_bn + cabeza",
+        "params_entrenables": 10523136,
+        "pesos_clase": "1/sqrt(n_c)",
+        "seleccion": "mayor DIR @ FAR 1 % en validación"
+      },
+      "metricas_finales": {
+        "dir_validacion": 0.9877,
+        "eer_validacion": 0.0122,
+        "dir_preentrenado": 0.9769,
+        "mejora_dir": 0.0108,
+        "mejor_epoca": 8,
+        "tiempo_total_s": 385,
+        "tau_far1": 0.6694
+      },
+      "metricas_epoca": [],
+      "tags": {
+        "integrante": "Reyes Pinillos, Fabrizio",
+        "codigo_entrenamiento": "https://colab.research.google.com/drive/1H5EAbeBY7yPRANAOG2xDwLqgTLG7q4-X?usp=sharing",
+        "registro": "retroactivo: cifras impresas por el notebook de Colab (Anexo E) y reportadas en el informe; no se registró ningún valor estimado",
+        "fuente": "informe 5.4 y Tabla 9",
+        "elegida_en_etapa": true,
+        "elegida_por_regla": true,
+        "evaluada_en_prueba": true,
+        "desplegada": false,
+        "checkpoint": "semilla 42, época 8"
+      },
+      "artefactos": [],
+      "figuras": [
+        "tracking/figuras/curvas_entrenamiento_3_semillas.png",
+        "tracking/figuras/matriz_confusion.png",
+        "tracking/figuras/curvas_dir_far_prueba.png"
+      ]
+    },
+    {
+      "run_name": "facenet-ft-seed43-ep7",
+      "parametros": {
+        "etapa": "3-ajuste-fino",
+        "arquitectura": "InceptionResnetV1 (VGGFace2) + cabeza ArcFace",
+        "clahe": false,
+        "flip_tta": false,
+        "semilla": 43,
+        "lr_extractor": 1e-05,
+        "lr_cabeza": 0.0001,
+        "batch_size": 64,
+        "optimizador": "AdamW",
+        "weight_decay": 0.0001,
+        "scheduler": "coseno",
+        "epocas_max": 12,
+        "paciencia": 4,
+        "arcface_s": 30.0,
+        "arcface_m": 0.2,
+        "fp16": true,
+        "clip_grad": 5.0,
+        "capas_entrenables": "repeat_3, block8, last_linear, last_bn + cabeza",
+        "params_entrenables": 10523136,
+        "pesos_clase": "1/sqrt(n_c)",
+        "seleccion": "mayor DIR @ FAR 1 % en validación"
+      },
+      "metricas_finales": {
+        "dir_validacion": 0.9861,
+        "eer_validacion": 0.0137,
+        "dir_preentrenado": 0.9769,
+        "mejora_dir": 0.0092,
+        "mejor_epoca": 7,
+        "tiempo_total_s": 346
+      },
+      "metricas_epoca": [],
+      "tags": {
+        "integrante": "Reyes Pinillos, Fabrizio",
+        "codigo_entrenamiento": "https://colab.research.google.com/drive/1H5EAbeBY7yPRANAOG2xDwLqgTLG7q4-X?usp=sharing",
+        "registro": "retroactivo: cifras impresas por el notebook de Colab (Anexo E) y reportadas en el informe; no se registró ningún valor estimado",
+        "fuente": "Tabla 9; EER: celda 5.4",
+        "elegida_en_etapa": false,
+        "elegida_por_regla": false,
+        "evaluada_en_prueba": false,
+        "desplegada": false,
+        "checkpoint": "semilla 43, época 7"
+      },
+      "artefactos": [],
+      "figuras": [
+        "tracking/figuras/curvas_entrenamiento_3_semillas.png"
+      ]
+    },
+    {
+      "run_name": "facenet-ft-seed44-ep6",
+      "parametros": {
+        "etapa": "3-ajuste-fino",
+        "arquitectura": "InceptionResnetV1 (VGGFace2) + cabeza ArcFace",
+        "clahe": false,
+        "flip_tta": false,
+        "semilla": 44,
+        "lr_extractor": 1e-05,
+        "lr_cabeza": 0.0001,
+        "batch_size": 64,
+        "optimizador": "AdamW",
+        "weight_decay": 0.0001,
+        "scheduler": "coseno",
+        "epocas_max": 12,
+        "paciencia": 4,
+        "arcface_s": 30.0,
+        "arcface_m": 0.2,
+        "fp16": true,
+        "clip_grad": 5.0,
+        "capas_entrenables": "repeat_3, block8, last_linear, last_bn + cabeza",
+        "params_entrenables": 10523136,
+        "pesos_clase": "1/sqrt(n_c)",
+        "seleccion": "mayor DIR @ FAR 1 % en validación"
+      },
+      "metricas_finales": {
+        "dir_validacion": 0.9877,
+        "eer_validacion": 0.0122,
+        "dir_preentrenado": 0.9769,
+        "mejora_dir": 0.0108,
+        "mejor_epoca": 6,
+        "tiempo_total_s": 300,
+        "tau_far1": 0.6654,
+        "far_validacion": 0.0098,
+        "tau_pipeline": 0.7609814340653521,
+        "far_objetivo_pipeline": 0.0025,
+        "dir_pipeline_validacion": 0.9461,
+        "far_pipeline_validacion": 0.0023,
+        "far_pipeline_ic95_sup": 0.0052,
+        "far_pipeline_p975": 0.0092
+      },
+      "metricas_epoca": [],
+      "tags": {
+        "integrante": "Reyes Pinillos, Fabrizio",
+        "codigo_entrenamiento": "https://colab.research.google.com/drive/1H5EAbeBY7yPRANAOG2xDwLqgTLG7q4-X?usp=sharing",
+        "registro": "retroactivo: cifras impresas por el notebook de Colab (Anexo E) y reportadas en el informe; no se registró ningún valor estimado",
+        "fuente": "Tabla 9, celda 5.4, 6.4 (control N = 158, Tabla 17) y Tabla C9",
+        "elegida_en_etapa": false,
+        "elegida_por_regla": false,
+        "evaluada_en_prueba": false,
+        "desplegada": true,
+        "checkpoint": "semilla 44, época 6",
+        "motivo_despliegue": "mismo DIR de validacion que la semilla 42 (0.9877) en menos epocas (6 vs 8) y menos tiempo (300 s vs 385 s)"
+      },
+      "artefactos": [
+        "artefactos/facenet_ft_final.pt",
+        "artefactos/galeria_final.npz",
+        "artefactos/config.json"
+      ],
+      "figuras": [
+        "tracking/figuras/curvas_entrenamiento_3_semillas.png"
+      ],
+      "modelo": [
+        "artefactos/facenet_ft_final.pt",
+        "artefactos/galeria_final.npz",
+        "artefactos/config.json"
+      ]
+    }
+  ]
+}

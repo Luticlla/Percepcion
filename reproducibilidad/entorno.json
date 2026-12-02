@@ -1,0 +1,73 @@
+{
+  "descripcion": "Entornos del proyecto y versiones exactas (sección 8.4.4). scripts/verificar_reproducibilidad.py compara el entorno en ejecución con la entrada elegida.",
+  "entornos": {
+    "entrenamiento": {
+      "donde": "Google Colab, Tesla T4, 2 CPU",
+      "python": "3.13.15",
+      "manifiesto": "reproducibilidad/requirements_entrenamiento.txt",
+      "paquetes": {
+        "torch": "2.11.0",
+        "torchvision": "0.26.0",
+        "facenet-pytorch": "2.6.0",
+        "numpy": "2.1.3",
+        "scikit-learn": "1.6.1",
+        "opencv-python-headless": "5.0.0.93"
+      }
+    },
+    "servicio": {
+      "donde": "contenedor pc-servicio:1.0.0 (python:3.11-slim-bookworm)",
+      "python": "3.11",
+      "manifiesto": "servicio/requirements.txt",
+      "paquetes": {
+        "torch": "2.2.2+cpu",
+        "torchvision": "0.17.2+cpu",
+        "facenet-pytorch": "2.6.0",
+        "numpy": "1.26.4",
+        "Pillow": "10.2.0",
+        "opencv-python-headless": "4.10.0.84",
+        "fastapi": "0.115.6",
+        "uvicorn": "0.32.1",
+        "python-multipart": "0.0.17",
+        "requests": "2.32.3",
+        "mlflow": "3.11.1"
+      }
+    },
+    "tracking": {
+      "donde": "contenedor pc-mlflow:1.0.0 (python:3.11-slim-bookworm)",
+      "python": "3.11",
+      "manifiesto": "tracking/requirements.txt",
+      "paquetes": {
+        "mlflow": "3.11.1",
+        "numpy": "1.26.4"
+      }
+    }
+  },
+  "artefactos": {
+    "config": "artefactos/config.json",
+    "archivos": [
+      "artefactos/facenet_ft_final.pt",
+      "artefactos/galeria_final.npz"
+    ]
+  },
+  "no_determinismo": [
+    {
+      "fuente": "operaciones cuDNN en fp16",
+      "donde": "entrenamiento",
+      "impacto": "pesos no idénticos bit a bit",
+      "mitigacion": "modo determinista de cuDNN donde es posible; tres semillas (± 0.0009 en la mejora de DIR, Tabla 9)"
+    },
+    {
+      "fuente": "orden de los procesos de carga del DataLoader",
+      "donde": "entrenamiento",
+      "impacto": "orden de lotes ligeramente distinto",
+      "mitigacion": "igual que la anterior"
+    },
+    {
+      "fuente": "CPU frente a GPU, con versiones de PyTorch distintas",
+      "donde": "inferencia",
+      "impacto": "3 decisiones de 1,976 (DIR 0.9492 frente a 0.9461; FAR 0.30 % frente a 0.23 %)",
+      "mitigacion": "se reporta qué cifra corresponde a cada entorno",
+      "causa": "hipótesis no verificada: diferencias numéricas en similitudes cercanas a τ"
+    }
+  ]
+}

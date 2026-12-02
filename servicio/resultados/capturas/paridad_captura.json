@@ -1,0 +1,31 @@
+{
+  "version_modelo": "facenet-ft-seed44-ep6-tau0.7610",
+  "tau": 0.7609814340653521,
+  "n_identidades_galeria": 158,
+  "consultas": 1976,
+  "registradas": 649,
+  "desconocidas": 1327,
+  "dir": 0.9492,
+  "identificadas_correctas": 616,
+  "confundidas_con_otra": 2,
+  "far": 0.003,
+  "aceptaciones_falsas": 4,
+  "estados": {
+    "identificado": 622,
+    "desconocido": 1354
+  },
+  "duracion_s": 95.3,
+  "dispositivo": "cpu",
+  "torch": "2.2.2+cpu",
+  "plataforma": "Linux-7.3.4-zen2-2-zen-x86_64-with-glibc2.36",
+  "referencia_informe": {
+    "gpu_colab_tabla_C9": {
+      "dir": 0.9461,
+      "far": 0.0023
+    },
+    "cpu_seccion_7": {
+      "dir": 0.9492,
+      "far": 0.003
+    }
+  }
+}

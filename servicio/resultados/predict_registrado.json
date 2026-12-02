@@ -1,0 +1,1 @@
+{"estado":"identificado","identidad":"Abdullah_Gul","similitud":0.9359368085861206,"mejor_candidato":"Abdullah_Gul","n_caras":1,"t_deteccion_ms":82.70670699994298,"t_embedding_ms":93.34046100002524,"t_total_ms":176.04716799996822,"tau":0.7609814340653521,"version_modelo":"facenet-ft-seed44-ep6-tau0.7610"}

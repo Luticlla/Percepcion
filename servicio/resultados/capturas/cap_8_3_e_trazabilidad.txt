@@ -1,0 +1,8 @@
+$ $MLF python scripts/resolver_modelo.py --solo-verificar $DB
+{
+  "uri": "models:/percepcion-facenet-ft@production",
+  "version": "1",
+  "run_id": "27897933a49c4b16a8d272d4b7b87416",
+  "source": "/app/mlruns/1/27897933a49c4b16a8d272d4b7b87416/artifacts/modelo",
+  "directorio": "modelos"
+}

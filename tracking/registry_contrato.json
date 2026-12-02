@@ -1,0 +1,14 @@
+{
+  "modelo": "percepcion-facenet-ft",
+  "alias_inicial": "staging",
+  "alias_produccion": "production",
+  "criterios": {
+    "dir_validacion_min": 0.98,
+    "far_pipeline_ic95_sup_max": 0.01,
+    "far_pipeline_p975_max": 0.01,
+    "version_esperada": "facenet-ft-seed44-ep6-tau0.7610",
+    "latencia_mediana_max_ms": 500,
+    "latencia_p95_max_ms": 1000
+  },
+  "artefactos": ["facenet_ft_final.pt", "galeria_final.npz", "config.json"]
+}

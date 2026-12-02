@@ -1,0 +1,25 @@
+$ docker compose -f servicio/docker-compose.yml run --rm --no-deps -v "$PWD/scripts:/app/scripts:ro" api python scripts/exportar_versiones.py | jq
+ Container pc-servicio-api-run-2cd895f4a7c1 Creating 
+ Container pc-servicio-api-run-2cd895f4a7c1 Created 
+{
+  "python": "3.11.18",
+  "plataforma": "Linux-7.3.4-zen2-2-zen-x86_64-with-glibc2.36",
+  "arquitectura": "x86_64",
+  "paquetes": {
+    "torch": "2.2.2+cpu",
+    "torchvision": "0.17.2+cpu",
+    "facenet-pytorch": "2.6.0",
+    "numpy": "1.26.4",
+    "Pillow": "10.2.0",
+    "opencv-python-headless": "4.10.0.84",
+    "fastapi": "0.115.6",
+    "uvicorn": "0.32.1",
+    "mlflow": "3.11.1",
+    "pandas": "2.3.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1",
+    "requests": "2.32.3",
+    "pyspark": null,
+    "confluent-kafka": null
+  }
+}

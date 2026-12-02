@@ -1,0 +1,15 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==2.2.2+cpu
+torchvision==0.17.2+cpu
+facenet-pytorch==2.6.0
+numpy==1.26.4
+Pillow==10.2.0
+opencv-python-headless==4.10.0.84
+fastapi==0.115.6
+uvicorn==0.32.1
+python-multipart==0.0.17
+requests==2.32.3
+mlflow==3.11.1
+# Solo se usa si existe DATABASE_URL (despliegue con Postgres/Neon)
+psycopg[binary]==3.3.9

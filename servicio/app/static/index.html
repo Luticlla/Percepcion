@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garita de control de acceso</title>
+<style>
+  :root {
+    --fondo: #0f0f0f; --panel: #181818; --panel2: #1f1f1f; --borde: #2c2c2c; --texto: #e6e6e3;
+    --tenue: #9a9a95; --acento: #3d4d5b; --verde: #7fa88a; --rojo: #c47a70; --neutro: #3a3a3a;
+    --visor: #161616;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+    font-family: system-ui, "Segoe UI", "DejaVu Sans", sans-serif; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .boton { background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 6px;
+    padding: 8px 16px; font-weight: 500; }
+  .boton:hover { border-color: var(--neutro); background: var(--panel2); }
+  .boton.primario { background: var(--acento); color: #fff; border-color: var(--acento); }
+  .boton.primario:hover { background: #4a5c6c; }
+  .boton.peligro { background: transparent; color: var(--rojo); border-color: transparent; padding: 4px 8px; font-size: 14px; }
+  .boton.peligro:hover { border-color: var(--borde); }
+  .boton:disabled { opacity: .5; cursor: default; }
+
+  /* ------------------------------------------------------------ garita */
+  #garita { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding-top: 16px; }
+  #btn-admin { position: fixed; top: 16px; right: 16px; z-index: 5; }
+  #marco { width: min(760px, 94vw, 76vh); aspect-ratio: 1; border-radius: 8px; border: 3px solid var(--neutro);
+    background: var(--visor); overflow: hidden; position: relative; transition: border-color .25s; }
+  #lienzo { width: 100%; height: 100%; display: block; }
+  #inicio { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center;
+    justify-content: center; color: var(--tenue); text-align: center; padding: 20px; }
+  #mensaje { margin-top: 20px; font-size: clamp(28px, 5vh, 44px); font-weight: 600; text-align: center; min-height: 1.2em; }
+  #submensaje { font-size: 18px; color: var(--tenue); margin-top: 6px; min-height: 1.3em; }
+  #aviso { position: fixed; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--tenue);
+    padding: 0 24px; }
+  .verde { color: var(--verde); } .rojo { color: var(--rojo); } .ambar { color: var(--tenue); }
+
+  /* ------------------------------------------------------------ panel */
+  #capa { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center;
+    justify-content: center; z-index: 10; }
+  #capa.abierta { display: flex; }
+  .ventana { background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; color: var(--texto);
+    box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  #login { width: 400px; padding: 22px 20px; }
+  #login h2, #admin h2 { margin: 0; font-size: 18px; font-weight: 600; }
+  .cabecera { display: flex; align-items: center; justify-content: space-between; }
+  .cerrar { background: none; border: 0; color: var(--tenue); font-size: 22px; line-height: 1; }
+  label { display: block; font-size: 14px; color: var(--tenue); margin: 14px 0 6px; }
+  input, select { width: 100%; background: var(--panel); color: var(--texto); border: 1px solid var(--borde);
+    border-radius: 6px; padding: 8px 10px; font: inherit; }
+  .acciones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .error { color: var(--rojo); font-size: 14px; margin-top: 10px; min-height: 1em; }
+  .ok { color: var(--verde); font-size: 14px; margin-top: 10px; }
+  #admin { width: min(1120px, 94vw); height: min(760px, 94vh); display: none; flex-direction: column; }
+  #admin .cabecera { padding: 14px 20px; border-bottom: 1px solid var(--borde); gap: 12px; }
+  .pestanas { display: flex; gap: 4px; flex: 1; margin-left: 18px; }
+  .pestana { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--tenue); padding: 7px 10px; }
+  .pestana.activa { border-bottom-color: var(--acento); color: var(--texto); }
+  .cuerpo { padding: 18px 20px; overflow: auto; flex: 1; display: flex; flex-direction: column; }
+  .oculto { display: none !important; }
+  .filtros { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
+  .filtros > div { width: 180px; } .filtros label { margin-top: 0; }
+  .tabla-caja { border: 1px solid var(--borde); border-radius: 6px; overflow: auto; flex: 1; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th { text-align: left; font-size: 13px; font-weight: 500; color: var(--tenue);
+    padding: 10px 12px; position: sticky; top: 0; background: var(--panel2); border-bottom: 1px solid var(--borde); }
+  td { padding: 9px 12px; border-bottom: 1px solid #242424; }
+  .mini { width: 56px; height: 56px; object-fit: cover; border-radius: 4px; border: 1px solid var(--borde); cursor: zoom-in; display: block; }
+  .insignia { font-size: 14px; white-space: nowrap; }
+  .insignia::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    margin-right: 7px; background: var(--neutro); vertical-align: 1px; }
+  .e-identificado::before { background: var(--verde); } .e-desconocido::before { background: var(--rojo); }
+  .e-sin_rostro::before { background: #b9a36a; } .e-imagen_invalida::before { background: var(--neutro); }
+  .paginacion { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 14px; color: var(--tenue); font-size: 14px; }
+  .nota { color: var(--tenue); font-size: 14px; margin: 0 0 14px; }
+  .nota b { color: var(--texto); font-weight: 500; }
+  #vista-alta { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  #video-alta { width: 100%; aspect-ratio: 4/3; background: var(--visor); border-radius: 6px; object-fit: cover; transform: scaleX(-1); }
+  .tiras { display: flex; gap: 8px; margin-top: 10px; min-height: 72px; }
+  .tiras img { width: 72px; height: 72px; object-fit: cover; border-radius: 4px; border: 1px solid var(--borde); }
+  #cuenta { font-size: 28px; font-weight: 500; text-align: center; min-height: 40px; color: var(--texto); }
+  #ampliada { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; z-index: 20; }
+  #ampliada img { max-width: 80vw; max-height: 80vh; border-radius: 6px; }
+</style>
+</head>
+<body>
+<section id="garita">
+  <button id="btn-admin" class="boton">Administrador</button>
+  <div id="marco">
+    <canvas id="lienzo" width="760" height="760"></canvas>
+    <div id="inicio">
+      <div id="inicio-texto">Preparando la cámara…</div>
+      <button id="btn-camara" class="boton primario oculto">Iniciar cámara</button>
+    </div>
+  </div>
+  <div id="mensaje"></div>
+  <div id="submensaje"></div>
+  <div id="aviso">Esta garita verifica tu identidad con reconocimiento facial. Si no eres reconocido, se guarda una foto de tu rostro por <span id="dias">30</span> días con fines de seguridad, visible solo para la administración. No se graba video.</div>
+  <video id="video" playsinline muted autoplay class="oculto"></video>
+</section>
+
+<div id="capa">
+  <div id="login" class="ventana">
+    <div class="cabecera"><h2>Acceso administrativo</h2><button class="cerrar" data-cerrar>×</button></div>
+    <form id="form-login">
+      <label for="usuario">Usuario</label><input id="usuario" autocomplete="username" required>
+      <label for="contrasena">Contraseña</label><input id="contrasena" type="password" autocomplete="current-password" required>
+      <div class="error" id="error-login"></div>
+      <div class="acciones"><button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button class="boton primario">Ingresar</button></div>
+    </form>
+  </div>
+
+  <div id="admin" class="ventana">
+    <div class="cabecera">
+      <h2>Administración</h2>
+      <div class="pestanas">
+        <button class="pestana" data-p="alta">Registrar persona</button>
+        <button class="pestana" data-p="accesos">Accesos</button>
+        <button class="pestana" data-p="personas">Personas</button>
+      </div>
+      <button class="boton" id="btn-logout">Cerrar sesión</button>
+      <button class="cerrar" data-cerrar>×</button>
+    </div>
+
+    <div class="cuerpo" id="p-alta">
+      <label for="nombre-alta" style="margin-top:0">Nombre de la persona</label>
+      <input id="nombre-alta" placeholder="Nombre_Apellido" style="max-width:420px">
+      <div id="vista-alta" style="margin-top:16px">
+        <div>
+          <p class="nota"><b>Con la cámara (recomendado):</b> 5 fotos guiadas. Pide a la persona que mire a la cámara y varíe levemente la pose.</p>
+          <video id="video-alta" playsinline muted autoplay></video>
+          <div class="tiras" id="tiras-camara"></div>
+          <div id="cuenta"></div>
+          <button class="boton primario" id="btn-tomar">Tomar 5 fotos</button>
+        </div>
+        <div>
+          <p class="nota"><b>O sube de 1 a 5 fotos</b> (JPEG o PNG, un único rostro por foto).</p>
+          <input type="file" id="archivos" accept="image/jpeg,image/png" multiple>
+          <div class="tiras" id="tiras"></div>
+          <div class="acciones" style="justify-content:flex-start"><button class="boton primario" id="btn-subir">Registrar con estas fotos</button></div>
+        </div>
+      </div>
+      <div id="resultado-alta"></div>
+    </div>
+
+    <div class="cuerpo oculto" id="p-accesos">
+      <div class="filtros">
+        <div><label for="f-estado">Estado</label>
+          <select id="f-estado"><option value="">Todos</option><option value="identificado">Identificado</option>
+            <option value="desconocido">No reconocido</option><option value="sin_rostro">Sin rostro</option>
+            <option value="imagen_invalida">Imagen inválida</option></select></div>
+        <div style="width:200px"><label for="f-nombre">Nombre</label><input id="f-nombre" placeholder="Identidad o candidato"></div>
+        <button class="boton" id="btn-buscar" style="padding:9px 16px">Buscar</button>
+        <span id="n-registros" style="color:var(--tenue);font-size:14px;padding-bottom:9px"></span>
+      </div>
+      <div class="tabla-caja"><table>
+        <thead><tr><th>Foto</th><th>Fecha y hora</th><th>Estado</th><th>Identidad</th><th>Posible candidato</th><th>Similitud</th><th></th></tr></thead>
+        <tbody id="t-accesos"></tbody></table></div>
+      <div class="paginacion"><button class="boton" id="btn-ant">Anterior</button><span id="pag"></span><button class="boton" id="btn-sig">Siguiente</button></div>
+    </div>
+
+    <div class="cuerpo oculto" id="p-personas">
+      <p class="nota" id="resumen-personas"></p>
+      <div class="tabla-caja" style="flex:none"><table>
+        <thead><tr><th>Nombre</th><th>Origen</th><th>Fotos</th><th>Similitud media</th><th>Fecha de alta</th><th></th></tr></thead>
+        <tbody id="t-personas"></tbody></table></div>
+    </div>
+  </div>
+</div>
+<div id="ampliada"><img alt="Rostro ampliado"></div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const PERIODO_MS = 800, VOTOS = 3, MAYORIA = 2;
+// Id de esta pantalla: con él, el historial del servidor también vota 2 de 3 (app/ingresos.py).
+const FLUJO = crypto.randomUUID?.() || String(Math.random()).slice(2);
+const video = $("#video"), lienzo = $("#lienzo"), ctx = lienzo.getContext("2d");
+const marco = $("#marco"), mensaje = $("#mensaje"), submensaje = $("#submensaje");
+// Los colores del canvas salen de las variables CSS para no duplicarlos.
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const COLORES = { verde: css("--verde"), rojo: css("--rojo"), ambar: css("--tenue"), neutro: css("--neutro") };
+let flujo = null, enCurso = false, pausada = false, lecturas = [], decision = null;
+let ultimaCaja = null, vista = null;   // vista = encuadre suavizado {cx, cy, lado}
+const fmtFecha = (t) => new Date(t).toLocaleString("es-PE", { dateStyle: "short", timeStyle: "medium" });
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ------------------------------------------------------------------ cámara
+async function iniciarCamara() {
+  try {
+    flujo = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: false });
+    video.srcObject = flujo; await video.play();
+    $("#inicio").classList.add("oculto");
+    requestAnimationFrame(dibujar);
+    setInterval(leer, PERIODO_MS);
+  } catch (e) {
+    $("#inicio-texto").textContent = "No se pudo acceder a la cámara. Permite el acceso y vuelve a intentarlo.";
+    $("#btn-camara").classList.remove("oculto");
+  }
+}
+async function arranque() {
+  fetch("/health").then((r) => r.json()).then((h) => { $("#dias").textContent = h.retencion_capturas_dias; }).catch(() => {});
+  if (!navigator.mediaDevices?.getUserMedia) {
+    $("#inicio-texto").textContent = "Este navegador no permite usar la cámara aquí (se requiere localhost o HTTPS)."; return;
+  }
+  let concedido = false;
+  try { concedido = (await navigator.permissions.query({ name: "camera" })).state === "granted"; } catch (e) {}
+  if (concedido) iniciarCamara();
+  else { $("#inicio-texto").textContent = "La garita necesita la cámara."; $("#btn-camara").classList.remove("oculto"); }
+}
+$("#btn-camara").onclick = iniciarCamara;
+
+function cuadro(tipo = "image/jpeg", calidad = 0.85) {
+  const c = document.createElement("canvas");
+  c.width = video.videoWidth; c.height = video.videoHeight;
+  c.getContext("2d").drawImage(video, 0, 0);
+  return new Promise((ok) => c.toBlob(ok, tipo, calidad));
+}
+
+// ------------------------------------------------------------------ reconocimiento con votación 2 de 3
+async function leer() {
+  if (enCurso || pausada || !video.videoWidth) return;
+  enCurso = true;
+  try {
+    const fd = new FormData(); fd.append("file", await cuadro(), "cuadro.jpg"); fd.append("flujo", FLUJO);
+    const r = await fetch("/predict", { method: "POST", body: fd });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    ultimaCaja = d.caja;
+    const clave = d.estado === "identificado" ? "id:" + d.identidad : d.estado === "desconocido" ? "desconocido" : "nada";
+    lecturas.push(clave); if (lecturas.length > VOTOS) lecturas.shift();
+    const cuenta = {}; lecturas.forEach((k) => (cuenta[k] = (cuenta[k] || 0) + 1));
+    const ganadora = Object.keys(cuenta).find((k) => cuenta[k] >= MAYORIA);
+    if (clave === "nada" && !ganadora) mostrar("nada");
+    else if (!ganadora) mostrar("verificando");
+    else mostrar(ganadora);
+  } catch (e) { /* lectura perdida: se reintenta en el siguiente ciclo */ }
+  finally { enCurso = false; }
+}
+
+function mostrar(clave) {
+  decision = clave;
+  mensaje.className = ""; submensaje.textContent = "";
+  if (clave === "nada") { mensaje.textContent = "Acérquese a la cámara"; marco.style.borderColor = COLORES.neutro; ultimaCaja = null; }
+  else if (clave === "verificando") { mensaje.textContent = "Verificando…"; mensaje.className = "ambar"; marco.style.borderColor = COLORES.ambar; }
+  else if (clave === "desconocido") { mensaje.textContent = "No reconocido"; mensaje.className = "rojo"; submensaje.textContent = "Acceso no autorizado"; marco.style.borderColor = COLORES.rojo; }
+  else { mensaje.textContent = clave.slice(3); mensaje.className = "verde"; submensaje.textContent = "Acceso permitido"; marco.style.borderColor = COLORES.verde; }
+}
+
+function colorActual() {
+  if (decision === "desconocido") return COLORES.rojo;
+  if (decision === "verificando") return COLORES.ambar;
+  if (decision && decision.startsWith("id:")) return COLORES.verde;
+  return COLORES.neutro;
+}
+
+function rectRedondeado(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+// Muestra solo el rostro, ampliado a partir de la caja del servicio, con encuadre suavizado y en espejo.
+function dibujar() {
+  const W = lienzo.width, vw = video.videoWidth, vh = video.videoHeight;
+  if (vw) {
+    let obj;
+    if (ultimaCaja) {
+      const [x1, y1, x2, y2] = ultimaCaja, lado = Math.max(x2 - x1, y2 - y1) * 2.6;
+      obj = { cx: (x1 + x2) / 2, cy: (y1 + y2) / 2, lado: Math.min(lado, Math.min(vw, vh) * 1.2) };
+    } else obj = { cx: vw / 2, cy: vh / 2, lado: Math.min(vw, vh) };
+    vista = vista ? { cx: vista.cx + (obj.cx - vista.cx) * 0.25, cy: vista.cy + (obj.cy - vista.cy) * 0.25, lado: vista.lado + (obj.lado - vista.lado) * 0.25 } : obj;
+    const s = W / vista.lado, ox = vista.cx - vista.lado / 2, oy = vista.cy - vista.lado / 2;
+    ctx.fillStyle = css("--visor"); ctx.fillRect(0, 0, W, W);
+    ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1);
+    ctx.drawImage(video, ox, oy, vista.lado, vista.lado, 0, 0, W, W);
+    ctx.restore();
+    if (ultimaCaja && decision !== "nada") {
+      const [x1, y1, x2, y2] = ultimaCaja;
+      const fx = W - (x2 - ox) * s, fy = (y1 - oy) * s, fw = (x2 - x1) * s, fh = (y2 - y1) * s;
+      ctx.lineWidth = 4; ctx.strokeStyle = colorActual();
+      rectRedondeado(fx, fy, fw, fh, Math.min(fw, fh) * 0.12); ctx.stroke();
+    }
+  }
+  requestAnimationFrame(dibujar);
+}
+
+// ------------------------------------------------------------------ administración
+const capa = $("#capa");
+async function abrirAdmin() {
+  pausada = true; lecturas = []; mostrar("nada"); mensaje.textContent = "";
+  capa.classList.add("abierta");
+  const s = await (await fetch("/admin/sesion")).json();
+  if (s.autenticado) verPanel(); else verLogin(s.login_habilitado);
+}
+function cerrarAdmin() {
+  capa.classList.remove("abierta"); $("#admin").style.display = "none"; $("#login").style.display = "none";
+  detenerCamaraAlta(); pausada = false;
+}
+function verLogin(habilitado) {
+  $("#admin").style.display = "none"; $("#login").style.display = "block";
+  $("#error-login").textContent = habilitado === false ? "El acceso está deshabilitado: define ADMIN_PASSWORD en servicio/.env" : "";
+  $("#usuario").focus();
+}
+function verPanel() { $("#login").style.display = "none"; $("#admin").style.display = "flex"; pestana("accesos"); }
+$("#btn-admin").onclick = abrirAdmin;
+document.querySelectorAll("[data-cerrar]").forEach((b) => (b.onclick = cerrarAdmin));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if ($("#ampliada").style.display === "flex") $("#ampliada").style.display = "none"; else if (capa.classList.contains("abierta")) cerrarAdmin(); } });
+
+$("#form-login").onsubmit = async (e) => {
+  e.preventDefault();
+  const r = await fetch("/admin/login", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ usuario: $("#usuario").value, contrasena: $("#contrasena").value }) });
+  $("#contrasena").value = "";
+  if (r.ok) verPanel(); else $("#error-login").textContent = (await r.json()).detail || "No se pudo iniciar sesión";
+};
+$("#btn-logout").onclick = async () => { await fetch("/admin/logout", { method: "POST" }); cerrarAdmin(); };
+
+async function api(url, opciones) {
+  const r = await fetch(url, opciones);
+  if (r.status === 401) { verLogin(); throw new Error("sesión vencida"); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.detail || "error " + r.status);
+  return d;
+}
+
+function pestana(p) {
+  document.querySelectorAll(".pestana").forEach((b) => b.classList.toggle("activa", b.dataset.p === p));
+  ["alta", "accesos", "personas"].forEach((x) => $("#p-" + x).classList.toggle("oculto", x !== p));
+  if (p === "alta") iniciarCamaraAlta(); else detenerCamaraAlta();
+  if (p === "accesos") cargarAccesos(1);
+  if (p === "personas") cargarPersonas();
+}
+document.querySelectorAll(".pestana").forEach((b) => (b.onclick = () => pestana(b.dataset.p)));
+
+// --- accesos
+let pagina = 1, paginas = 1;
+const ETIQUETA = { identificado: "Identificado", desconocido: "No reconocido", sin_rostro: "Sin rostro", imagen_invalida: "Imagen inválida" };
+async function cargarAccesos(p) {
+  pagina = p;
+  const q = new URLSearchParams({ pagina: p, por_pagina: 25 });
+  if ($("#f-estado").value) q.set("estado", $("#f-estado").value);
+  if ($("#f-nombre").value.trim()) q.set("identidad", $("#f-nombre").value.trim());
+  const d = await api("/admin/accesos?" + q);
+  paginas = Math.max(1, Math.ceil(d.total / d.por_pagina));
+  $("#n-registros").textContent = d.total + " registros";
+  $("#pag").textContent = `Página ${pagina} de ${paginas}`;
+  $("#btn-ant").disabled = pagina <= 1; $("#btn-sig").disabled = pagina >= paginas;
+  $("#t-accesos").innerHTML = d.items.map((a) => `<tr>
+      <td>${a.tiene_captura ? `<img class="mini" src="/admin/capturas/${a.id}" data-id="${a.id}" alt="rostro">` : '<span style="color:var(--tenue);padding-left:26px">—</span>'}</td>
+      <td>${fmtFecha(a.fecha_utc)}</td>
+      <td><span class="insignia e-${a.estado}">${ETIQUETA[a.estado] || a.estado}</span></td>
+      <td>${esc(a.identidad) || "—"}</td><td>${esc(a.mejor_candidato) || "—"}</td>
+      <td>${a.similitud == null ? "—" : a.similitud.toFixed(4)}</td>
+      <td>${a.tiene_captura ? `<button class="boton peligro" data-borrar="${a.id}">Borrar foto</button>` : ""}</td></tr>`).join("");
+}
+$("#btn-buscar").onclick = () => cargarAccesos(1);
+$("#f-nombre").onkeydown = (e) => { if (e.key === "Enter") cargarAccesos(1); };
+$("#btn-ant").onclick = () => cargarAccesos(pagina - 1);
+$("#btn-sig").onclick = () => cargarAccesos(pagina + 1);
+$("#t-accesos").onclick = async (e) => {
+  const id = e.target.dataset.borrar;
+  if (id) { if (confirmarEnLinea(e.target)) { await api("/admin/capturas/" + id, { method: "DELETE" }); cargarAccesos(pagina); } return; }
+  if (e.target.classList.contains("mini")) { $("#ampliada img").src = e.target.src; $("#ampliada").style.display = "flex"; }
+};
+$("#ampliada").onclick = () => ($("#ampliada").style.display = "none");
+// Confirmación sin diálogos del navegador: el primer clic arma el botón, el segundo confirma.
+function confirmarEnLinea(boton) {
+  if (boton.dataset.armado) return true;
+  const original = boton.textContent; boton.dataset.armado = "1"; boton.textContent = "¿Confirmar?";
+  setTimeout(() => { delete boton.dataset.armado; boton.textContent = original; }, 3000);
+  return false;
+}
+
+// --- personas
+async function cargarPersonas() {
+  const d = await api("/admin/identidades");
+  $("#resumen-personas").textContent = d.galeria_base === "incluir"
+    ? `La garita compara contra ${d.total} persona(s) registrada(s) y la galería base de ${d.n_base} identidades de LFW (GALERIA_BASE=incluir).`
+    : `La garita compara solo contra las ${d.total} persona(s) registrada(s) (GALERIA_BASE=excluir).`;
+  $("#t-personas").innerHTML = d.items.length ? d.items.map((p) => `<tr><td>${esc(p.nombre)}</td><td>${esc(p.origen_texto)}</td>
+      <td>${p.n_fotos}</td><td>${p.similitud_media == null ? "—" : p.similitud_media.toFixed(3)}</td><td>${fmtFecha(p.fecha_alta)}</td>
+      <td><button class="boton peligro" data-baja="${esc(p.nombre)}">Eliminar</button></td></tr>`).join("")
+    : '<tr><td colspan="6" style="color:var(--tenue)">Aún no hay personas registradas.</td></tr>';
+}
+$("#t-personas").onclick = async (e) => {
+  const n = e.target.dataset.baja;
+  if (n && confirmarEnLinea(e.target)) { await api("/admin/identidades/" + encodeURIComponent(n), { method: "DELETE" }); cargarPersonas(); }
+};
+
+// --- registrar persona
+let flujoAlta = null, archivos = [];
+async function iniciarCamaraAlta() {
+  if (flujoAlta) return;
+  try {
+    flujoAlta = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    $("#video-alta").srcObject = flujoAlta;
+  } catch (e) { $("#cuenta").textContent = ""; $("#btn-tomar").disabled = true; }
+}
+function detenerCamaraAlta() { if (flujoAlta) { flujoAlta.getTracks().forEach((t) => t.stop()); flujoAlta = null; } }
+const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+function resultadoAlta(html, error) { $("#resultado-alta").innerHTML = `<div class="${error ? "error" : "ok"}">${html}</div>`; }
+
+async function enviarAlta(fotos, fuente) {
+  const nombre = $("#nombre-alta").value.trim();
+  if (!nombre) { resultadoAlta("Escribe el nombre de la persona.", true); return; }
+  const fd = new FormData(); fd.append("identidad", nombre); fd.append("fuente", fuente);
+  fotos.forEach((f, i) => fd.append("fotos", f, f.name || `foto_${i + 1}.jpg`));
+  try {
+    const d = await api("/admin/enrolar", { method: "POST", body: fd });
+    resultadoAlta(`«${esc(d.identidad)}» registrada con ${d.n_fotos} foto(s). Similitud media entre fotos: ${d.similitud_media == null ? "—" : d.similitud_media.toFixed(3)}.` + (d.advertencia ? `<br>Aviso: ${esc(d.advertencia)}` : ""), false);
+    $("#nombre-alta").value = ""; archivos = []; $("#tiras").innerHTML = ""; $("#tiras-camara").innerHTML = ""; $("#archivos").value = "";
+  } catch (e) { resultadoAlta(esc(e.message), true); }
+}
+$("#btn-tomar").onclick = async () => {
+  const v = $("#video-alta"); if (!v.videoWidth) return;
+  $("#btn-tomar").disabled = true; $("#tiras-camara").innerHTML = ""; const fotos = [];
+  for (const n of [3, 2, 1]) { $("#cuenta").textContent = n; await espera(600); }
+  for (let i = 0; i < 5; i++) {
+    $("#cuenta").textContent = `Foto ${i + 1} de 5`;
+    const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext("2d").drawImage(v, 0, 0);
+    const b = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.92)); b.name = `camara_${i + 1}.jpg`; fotos.push(b);
+    $("#tiras-camara").insertAdjacentHTML("beforeend", `<img src="${URL.createObjectURL(b)}" alt="">`);
+    await espera(700);
+  }
+  $("#cuenta").textContent = "Enviando…"; await enviarAlta(fotos, "camara"); $("#cuenta").textContent = ""; $("#btn-tomar").disabled = false;
+};
+$("#archivos").onchange = (e) => {
+  archivos = [...e.target.files].slice(0, 5);
+  $("#tiras").innerHTML = archivos.map((f) => `<img src="${URL.createObjectURL(f)}" alt="">`).join("");
+};
+$("#btn-subir").onclick = () => archivos.length ? enviarAlta(archivos, "archivo") : resultadoAlta("Elige de 1 a 5 fotos.", true);
+
+mostrar("nada");
+arranque();
+</script>
+</body>
+</html>

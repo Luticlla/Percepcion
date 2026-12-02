@@ -1,0 +1,10 @@
+$ curl -s http://localhost:8000/health | jq '{version_modelo, origen_modelo}'
+{
+  "version_modelo": "facenet-ft-seed44-ep6-tau0.7610",
+  "origen_modelo": {
+    "modo": "registry",
+    "uri": "models:/percepcion-facenet-ft@production",
+    "version_registry": "1",
+    "run_id": "27897933a49c4b16a8d272d4b7b87416"
+  }
+}

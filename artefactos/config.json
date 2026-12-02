@@ -1,0 +1,53 @@
+{
+  "version": "facenet-ft-seed44-ep6-tau0.7610",
+  "tau_pipeline": 0.7609814340653521,
+  "far_objetivo": 0.0025,
+  "tam_salida": 160,
+  "mean": 127.5,
+  "std": 128.0,
+  "flip_tta": false,
+  "prep": {
+    "crop": 150,
+    "clahe": false,
+    "clip": 1.5,
+    "tile": [
+      4,
+      4
+    ],
+    "denoise": null
+  },
+  "plantilla_px": [
+    [
+      59.18939212036137,
+      67.37310889689127
+    ],
+    [
+      103.15013135782888,
+      66.47685718790687
+    ],
+    [
+      81.67260939534496,
+      93.32891582234697
+    ],
+    [
+      62.92400403340655,
+      116.85428422037748
+    ],
+    [
+      101.20746171061211,
+      116.17758705647789
+    ]
+  ],
+  "plantilla_fuente": "memoria de la sesión (precisión completa)",
+  "n_identidades": 158,
+  "norma_centroides_min_max": [
+    0.9999999999999998,
+    1.0000000000000002
+  ],
+  "md5": {
+    "facenet_ft_final.pt": "9f1d693870f3dfdeddde4610480f508b",
+    "galeria_final.npz": "24f655a13d963a5b5d846cd21810c308"
+  },
+  "generado": "2026-11-18T03:36:34",
+  "nota": "τ_pipeline calibrado en validación (celda 5.8-b); congelado antes del piloto y del servicio."
+}

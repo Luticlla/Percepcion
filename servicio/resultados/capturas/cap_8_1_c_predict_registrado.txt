@@ -1,0 +1,19 @@
+$ curl -s -X POST http://localhost:8000/predict -F "file=@$L/Abdullah_Gul/Abdullah_Gul_0012.jpg" | jq
+{
+  "estado": "identificado",
+  "identidad": "Abdullah_Gul",
+  "similitud": 0.9359368085861206,
+  "mejor_candidato": "Abdullah_Gul",
+  "n_caras": 1,
+  "t_deteccion_ms": 98.14495400019041,
+  "t_embedding_ms": 39.928822999854674,
+  "t_total_ms": 138.07377700004508,
+  "tau": 0.7609814340653521,
+  "version_modelo": "facenet-ft-seed44-ep6-tau0.7610",
+  "caja": [
+    87.9,
+    69.2,
+    182.9,
+    195.9
+  ]
+}

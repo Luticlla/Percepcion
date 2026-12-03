@@ -5,7 +5,7 @@ FaceNet), los embeddings se promedian y normalizan en un centroide y ese centroi
 comparación. Pesos, τ y galería base no cambian.
 
 Controles del alta (todos antes de guardar):
-    un único rostro por foto · lado del rostro ≥ 60 px · varianza del Laplaciano del recorte alineado ≥ 15 ·
+    un único rostro relevante por foto (inferencia.rostros_relevantes) · lado del rostro ≥ 60 px · varianza del Laplaciano del recorte alineado ≥ 15 ·
     similitud media entre pares de fotos ≥ 0.5 · similitud del nuevo centroide con cualquier identidad
     existente < τ (si no, la garita confundiría a ambas personas).
 """
@@ -132,7 +132,8 @@ def preparar_foto(idf, datos: bytes, k: int) -> np.ndarray:
     if p["n_caras"] == 0 or p["alineado"] is None:
         raise ErrorAlta(400, f"foto {k}: no se detectó ningún rostro")
     if p["n_caras"] > 1:
-        raise ErrorAlta(400, f"foto {k}: se detectaron {p['n_caras']} rostros")
+        raise ErrorAlta(400, f"foto {k}: se detectaron {p['n_caras']} rostros de tamaño parecido; "
+                             "deja solo a la persona que se registra en el encuadre")
     x1, y1, x2, y2 = p["caja"]
     lado = min(x2 - x1, y2 - y1)
     if lado < LADO_MIN_PX:

@@ -60,6 +60,18 @@ class Resultado:
         return d
 
 
+def rostros_relevantes(cajas, probs, prob_min: float = 0.95, fraccion_area: float = 0.25) -> int:
+    """Cuántas detecciones cuentan como rostro en el alta: confianza >= prob_min y área >= fraccion_area del
+    mayor. Descarta objetos que MTCNN confunde con caras y caras diminutas del fondo; dos caras de tamaño
+    parecido siguen contando como 2 (ambigüedad real). La garita no lo usa: siempre evalúa el rostro mayor."""
+    if cajas is None or len(cajas) == 0:
+        return 0
+    cajas = np.asarray(cajas, dtype=np.float64)
+    probs = np.asarray(probs, dtype=np.float64)
+    area = (cajas[:, 2] - cajas[:, 0]) * (cajas[:, 3] - cajas[:, 1])
+    return max(1, int(np.sum((probs >= prob_min) & (area >= fraccion_area * area.max()))))
+
+
 _COMPARTIDO: dict = {}
 
 
@@ -169,10 +181,13 @@ class Identificador:
         arr = np.frombuffer(datos, dtype=np.uint8)
         return cv2.imdecode(arr, cv2.IMREAD_COLOR) if arr.size else None
 
-    def detectar(self, bgr: np.ndarray):
-        """Cara de mayor área: (landmarks 5x2 float64, n_caras, caja) o (None, 0, None)."""
+    def _detectar_todo(self, bgr: np.ndarray):
         rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-        boxes, _, lms = self.mtcnn.detect(Image.fromarray(rgb), landmarks=True)
+        return self.mtcnn.detect(Image.fromarray(rgb), landmarks=True)   # (cajas, probs, landmarks)
+
+    def detectar(self, bgr: np.ndarray, _det=None):
+        """Cara de mayor área: (landmarks 5x2 float64, n_caras, caja) o (None, 0, None)."""
+        boxes, _, lms = self._detectar_todo(bgr) if _det is None else _det
         if boxes is None or len(boxes) == 0:
             return None, 0, None
         area = (boxes[:, 2] - boxes[:, 0]) * (boxes[:, 3] - boxes[:, 1])
@@ -181,9 +196,11 @@ class Identificador:
         return lms[k].astype(np.float64), int(len(boxes)), caja
 
     def preparar(self, bgr: np.ndarray) -> dict:
-        """Para el alta: rostros detectados, caja del mayor y recorte alineado RGB (None si degenera)."""
-        lm, n, caja = self.detectar(bgr)
-        return {"n_caras": n, "caja": caja, "alineado": self.alinear(bgr, lm) if lm is not None else None}
+        """Para el alta: rostros RELEVANTES (ver rostros_relevantes), caja del mayor y recorte alineado RGB."""
+        det = self._detectar_todo(bgr)
+        lm, _, caja = self.detectar(bgr, det)
+        return {"n_caras": rostros_relevantes(det[0], det[1]), "caja": caja,
+                "alineado": self.alinear(bgr, lm) if lm is not None else None}
 
     def alinear(self, bgr: np.ndarray, lm: np.ndarray) -> Optional[np.ndarray]:
         """Similitud (giro+escala+traslación) a la plantilla -> recorte RGB tam x tam; None si degenera."""

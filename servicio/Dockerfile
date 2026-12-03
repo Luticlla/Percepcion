@@ -34,6 +34,7 @@ COPY tracking/ ./tracking/
 COPY servicio/bench_latencia.py ./bench_latencia.py
 COPY servicio/smoke_test.py ./smoke_test.py
 COPY servicio/test_ingresos.py ./test_ingresos.py
+COPY servicio/test_alta.py ./test_alta.py
 COPY servicio/migrar_a_postgres.py ./migrar_a_postgres.py
 COPY servicio/app/ ./app/
 

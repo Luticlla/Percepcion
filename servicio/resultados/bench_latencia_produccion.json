@@ -1,0 +1,18 @@
+{
+  "descripcion": "Benchmark de POST /predict contra el servicio en producción (Vercel), mismo protocolo que bench_latencia.py: 220 solicitudes secuenciales con la muestra de validación de semilla 0, 20 de calentamiento descartadas. Tiempo de pared medido desde el navegador del equipo (Lima), incluye red y TLS.",
+  "parametros": {"url": "https://percepcionproyecto-eta.vercel.app", "n_total": 220, "calentamiento": 20, "semilla": 0,
+    "fecha_inicio_utc": "2026-12-03T20:31:36.187Z", "fecha_fin_utc": "2026-12-03T20:36:22.683Z",
+    "cliente": "Chrome 158 en Linux (red doméstica, Lima)"},
+  "resumen": {"n": 200, "http_correcto": 200, "estados": {"desconocido": 141, "identificado": 59},
+    "t_pared_ms": {"media": 1295.44, "mediana": 1328.70, "p95": 1451.89, "p99": 1499.48, "min": 270.60, "max": 1520.50},
+    "t_total_ms": {"media": 121.79, "mediana": 118.42, "p95": 152.11},
+    "t_deteccion_ms": {"media": 59.72, "mediana": 55.54},
+    "t_embedding_ms": {"media": 62.07, "mediana": 61.36},
+    "throughput_rps": 0.77,
+    "calentamiento_ms": {"primera": 1464.70, "mediana": 1343.40}},
+  "criterio_o4_cumple": false,
+  "desglose": {"sin_escritura_en_historial": {"n": 10, "mediana_ms": 278.75, "max_ms": 317.0, "nota": "lecturas repetidas de la misma persona dentro del cooldown de 30 s"},
+    "con_escritura_en_postgres": {"n": 190, "mediana_ms": 1330.85, "p95_ms": 1456.79}},
+  "referencia_red": {"endpoint": "GET /health", "n": 25, "calentamiento": 5, "mediana_ms": 158.00, "p95_ms": 178.44, "min_ms": 152.80, "max_ms": 204.90},
+  "captura": "capturas/cap_8_1_h_bench_produccion.png"
+}
